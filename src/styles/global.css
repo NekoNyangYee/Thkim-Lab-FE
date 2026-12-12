@@ -1,0 +1,137 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--secondary);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--secondary);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--foreground);
+  --color-sidebar-border: var(--border);
+  --color-sidebar-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  color-scheme: dark;
+  --radius: 0.8rem;
+  --background: #111019;
+  --foreground: #efedf8;
+  --card: #1d1b2b;
+  --primary: #c4b5fd;
+  --primary-foreground: #21183e;
+  --secondary: #29263b;
+  --muted-foreground: #b1acc7;
+  --destructive: #fda4af;
+  --border: #39354f;
+  --ring: #a99af2;
+  --sidebar: #171623;
+  --sidebar-accent: #27243a;
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  }
+  button:not(:disabled) { cursor: pointer; }
+}
+
+.chat-welcome-glow {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100dvh;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 34rem 20rem at 54% 50%, rgb(74 112 190 / 24%), transparent 100%),
+    radial-gradient(ellipse 35rem 23rem at 43% 42%, rgb(114 89 188 / 17%), transparent 100%);
+  transition: opacity 520ms ease-out;
+}
+
+.chat-welcome-glow[data-visible="true"] { opacity: 1; }
+
+.reply-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+.reply-loading-label {
+  background: linear-gradient(105deg, var(--muted-foreground) 35%, var(--foreground) 50%, var(--muted-foreground) 65%);
+  background-size: 240% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: reply-loading-sweep 1.85s linear infinite;
+}
+
+.reply-loading-star {
+  color: var(--muted-foreground);
+  animation: reply-loading-star 1.85s ease-in-out infinite;
+}
+
+.reply-text-fade {
+  animation: reply-text-enter 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes reply-loading-sweep {
+  0% { background-position: 100% 0; }
+  74%, 100% { background-position: 0 0; }
+}
+
+@keyframes reply-loading-star {
+  0%, 100% { transform: scale(0.96); opacity: 0.62; }
+  48% { transform: scale(1.05); opacity: 1; }
+}
+
+@keyframes reply-text-enter {
+  from { opacity: 0.12; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reply-loading-label, .reply-loading-star, .reply-text-fade {
+    animation: none;
+  }
+  .chat-welcome-glow { transition: none; }
+
+  .reply-loading-label {
+    background: none;
+    color: var(--muted-foreground);
+  }
+}
+
+@media (forced-colors: active) {
+  .reply-loading-label {
+    background: none;
+    color: CanvasText;
+  }
+}

@@ -34,8 +34,8 @@ export default function App() {
   function openLogin() {
     showModal({
       type: 'login',
-      title: 'Neko 1에 로그인',
-      description: <>발급받은 계정으로 로그인하면<br />새 대화를 저장하고 나중에 이어갈 수 있어요.</>,
+      title: 'thkim-lab',
+      description: '궁금한 점을 묻고 저장한 대화를 이어갈 수 있는 AI 채팅 서비스예요.',
     })
   }
 

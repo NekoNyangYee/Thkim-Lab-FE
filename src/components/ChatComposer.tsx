@@ -22,8 +22,8 @@ export default function ChatComposer({
   inputRef, draft, setDraft, disabled, streaming, models, selectedModel, loadingModels, onSelectModel, onSend, onStop,
 }: Props) {
   return (
-    <form className="mx-auto w-full max-w-[42rem]" onSubmit={event => { event.preventDefault(); onSend(draft) }}>
-      <InputGroup className="rounded-3xl border-border bg-card shadow-lg shadow-black/15 dark:bg-card">
+    <form className="w-full" onSubmit={event => { event.preventDefault(); onSend(draft) }}>
+      <InputGroup className="rounded-xl border-border bg-card shadow-none dark:bg-card">
         <InputGroupTextarea ref={inputRef} aria-label="메시지" placeholder="무엇이든 물어보세요" value={draft} maxLength={8000} rows={1}
           className="field-sizing-content min-h-14 max-h-[min(12rem,25dvh)] px-4 pt-4 pb-2 text-[0.95rem]"
           onChange={event => setDraft(event.target.value)}

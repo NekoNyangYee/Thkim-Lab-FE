@@ -1,8 +1,10 @@
-import { LoaderCircle, MessageSquare, Plus, Sparkles, Trash2 } from 'lucide-react'
+import { LoaderCircle, MessageSquare, Plus, Sparkles, Trash2, X } from 'lucide-react'
 import { Link } from 'react-router'
 import { ApiError } from '@/api/http'
 import SidebarAccount from '@/components/SidebarAccount'
 import type { MessageDialogData } from '@/components/MessageDialog'
+import { Button } from '@/components/ui/button'
+import { SheetClose } from '@/components/ui/sheet'
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent,
   SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuAction, SidebarMenuButton, SidebarMenuItem, useSidebar,
@@ -22,7 +24,7 @@ type Props = {
 }
 
 export default function ChatSidebar({ account, chats, chatId, onNewChat, onDeleteChat, onLogin, onLogout, onShowModal }: Props) {
-  const { setOpenMobile } = useSidebar()
+  const { isMobile, setOpenMobile } = useSidebar()
 
   function newChat() {
     setOpenMobile(false)
@@ -50,10 +52,15 @@ export default function ChatSidebar({ account, chats, chatId, onNewChat, onDelet
             <Sparkles className="size-4" aria-hidden="true" />
           </span>
           <span className="truncate font-semibold tracking-tight group-data-[collapsible=icon]:hidden">thkim-lab</span>
+          {isMobile && <SheetClose asChild>
+            <Button variant="ghost" size="icon" className="ml-auto size-11" aria-label="사이드바 닫기">
+              <X className="size-5" aria-hidden="true" />
+            </Button>
+          </SheetClose>}
         </div>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton aria-label="새 채팅" onClick={newChat} className="bg-sidebar-accent/65 font-medium">
+            <SidebarMenuButton aria-label="새 채팅" onClick={newChat} className="bg-sidebar-accent/65 font-medium max-md:justify-center">
               <Plus aria-hidden="true" /><span className="group-data-[collapsible=icon]:hidden">새 채팅</span>
             </SidebarMenuButton>
           </SidebarMenuItem>

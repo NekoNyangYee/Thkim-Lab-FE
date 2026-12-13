@@ -13,7 +13,6 @@
     "noEmit": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
-    "baseUrl": ".",
     "paths": {
       "@/*": [
         "./src/*"

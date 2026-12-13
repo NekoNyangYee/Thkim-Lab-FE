@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { ChevronsUpDown, LogIn, LogOut } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { ChevronRight, ChevronsUpDown, Gauge, LogIn, LogOut, Shield } from 'lucide-react'
+import AdminAccountsDialog from '@/components/AdminAccountsDialog'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Progress } from '@/components/ui/progress'
@@ -51,8 +51,12 @@ function Usage({ account }: { account: Account }) {
 
 export default function SidebarAccount({ account, onLogin, onLogout }: Props) {
   const [open, setOpen] = useState(false)
+  const [adminOpen, setAdminOpen] = useState(false)
+  const profileButton = useRef<HTMLButtonElement>(null)
+  const openingAdmin = useRef(false)
   if (!account) return (
-    <SidebarMenuButton type="button" aria-label="로그인" onClick={onLogin}>
+    <SidebarMenuButton type="button" aria-label="로그인" className="border border-primary/60 text-primary hover:text-primary max-md:justify-center"
+      onClick={onLogin}>
       <LogIn aria-hidden="true" /><span className="group-data-[collapsible=icon]:hidden">로그인</span>
     </SidebarMenuButton>
   )
@@ -60,7 +64,8 @@ export default function SidebarAccount({ account, onLogin, onLogout }: Props) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <SidebarMenuButton size="lg" aria-label="계정" className="group-data-[collapsible=icon]:justify-center">
+        <SidebarMenuButton ref={profileButton} size="lg" aria-label="계정"
+          className="group-data-[collapsible=icon]:justify-center max-md:text-sm max-md:[&_svg]:size-4">
           <AccountAvatar account={account} />
           <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
             <div className="truncate font-semibold">{account.username}</div>
@@ -70,22 +75,47 @@ export default function SidebarAccount({ account, onLogin, onLogout }: Props) {
         </SidebarMenuButton>
       </PopoverTrigger>
       <PopoverContent side="top" align="start" sideOffset={8} aria-label="계정 및 사용량"
-        className="w-64 max-w-[calc(100vw-1rem)] gap-3 rounded-xl border p-3 shadow-lg">
-        <div className="flex items-center gap-2">
+        onCloseAutoFocus={event => {
+          if (!openingAdmin.current) return
+          event.preventDefault()
+          openingAdmin.current = false
+        }}
+        className="w-64 max-h-(--radix-popover-content-available-height) max-w-[calc(100vw-1rem)] gap-2 overflow-y-auto rounded-xl border p-2 shadow-none">
+        <div className="flex min-w-0 items-center gap-2 px-2 py-1.5">
           <AccountAvatar account={account} />
-          <div className="min-w-0 flex-1 truncate font-semibold">{account.username}</div>
-          <Badge variant="secondary">{role}</Badge>
+          <div className="min-w-0">
+            <p className="truncate font-medium" title={account.username}>{account.username}</p>
+            <p className="text-xs text-muted-foreground">{role}</p>
+          </div>
         </div>
         <Separator />
-        <div className="grid gap-2">
-          <h2 className="text-xs font-semibold">사용량</h2>
-          <Usage account={account} />
+        <div className="grid gap-1">
+          <details className="group">
+            <summary className="flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-lg px-2 font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+              <Gauge className="size-4" aria-hidden="true" />
+              사용량
+              <ChevronRight className="ml-auto size-4 text-muted-foreground motion-safe:transition-transform group-open:rotate-90" aria-hidden="true" />
+            </summary>
+            <div className="px-2 py-2"><Usage account={account} /></div>
+          </details>
+          {account.role === 'admin' && <Button type="button" variant="ghost" className="h-9 justify-start gap-2 px-2"
+            onClick={() => {
+              openingAdmin.current = true
+              setOpen(false)
+              setAdminOpen(true)
+            }}>
+            <Shield aria-hidden="true" />관리자 패널
+          </Button>}
         </div>
         <Separator />
-        <Button type="button" variant="ghost" className="justify-start" onClick={() => { setOpen(false); onLogout() }}>
-          <LogOut />로그아웃
+        <Button type="button" variant="ghost"
+          className="h-9 justify-start gap-2 border-destructive/70 bg-destructive px-2 text-background hover:bg-destructive/85 hover:text-background dark:hover:bg-destructive/85"
+          onClick={() => { setOpen(false); onLogout() }}>
+          <LogOut aria-hidden="true" />로그아웃
         </Button>
       </PopoverContent>
+      {account.role === 'admin' && <AdminAccountsDialog open={adminOpen} onOpenChange={setAdminOpen}
+        restoreFocus={() => profileButton.current?.focus()} />}
     </Popover>
   )
 }

@@ -9,7 +9,14 @@ Node.js와 프로젝트의 packageManager에 지정된 pnpm을 사용합니다.
     pnpm install --frozen-lockfile
     pnpm dev
 
-Vite 개발 서버가 /api의 HTTP 요청과 WebSocket을 https://thkim.tail969319.ts.net으로 프록시합니다. 다른 백엔드를 사용하려면 .env.example을 .env.local로 복사해 VITE_API_URL을 변경합니다.
+`.env.development.local` 파일을 만들고 아래 내용을 넣습니다. 연결할 주소의 `VITE_API_URL` 한 줄만 활성화하세요.
+
+```dotenv
+VITE_API_URL=http://127.0.0.1:18100
+# VITE_API_URL=https://thkim.tail969319.ts.net
+```
+
+프로덕션으로 연결하려면 로컬 주소 앞에 `#`을 붙이고 프로덕션 주소의 주석을 해제합니다. `pnpm dev`를 재시작하면 HTTP와 WebSocket이 같은 백엔드로 연결됩니다. 서버를 바꾼 뒤에는 해당 서버의 계정으로 다시 로그인해야 할 수 있습니다.
 
 게스트는 웹을 열자마자 채팅할 수 있습니다. 게스트 대화는 탭 메모리에만 남으며 로그인 후 시작한 대화부터 계정에 저장됩니다.
 

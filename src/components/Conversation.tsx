@@ -102,44 +102,39 @@ export default function Conversation({ chatId, messages, pending, streaming, err
   }
 
   return (
-    <section className="@container min-w-0 px-4 pb-3 sm:px-7" aria-label="채팅 대화">
-      <div className={links.length > 0
-        ? 'mx-auto grid max-w-[64rem] grid-cols-1 items-start gap-4 pt-4 @[53rem]:grid-cols-[minmax(0,1fr)_15rem] @[53rem]:gap-6 @[53rem]:pt-7'
-        : 'mx-auto max-w-3xl pt-7'}>
-        {links.length > 0 && (
-          <nav aria-labelledby="message-links-title"
-            className="sticky top-16 z-10 min-w-0 rounded-xl border bg-card p-2 shadow-sm @[53rem]:top-20 @[53rem]:col-start-2 @[53rem]:row-start-1 @[53rem]:p-3">
-            <h2 id="message-links-title" className="flex items-center gap-2 px-2 pb-2 text-xs font-semibold text-muted-foreground">
-              <List className="size-3.5" aria-hidden="true" /> 내 메시지
-            </h2>
-            <ol className="flex gap-1 overflow-x-auto overscroll-x-contain p-0.5 @[53rem]:max-h-[45dvh] @[53rem]:flex-col @[53rem]:overflow-y-auto @[53rem]:overscroll-y-contain">
-              {links.map(({ id, text }) => (
-                <li key={id} className="max-w-[13rem] shrink-0 @[53rem]:max-w-none">
-                  <Button asChild variant="ghost" size="sm"
-                    className="h-auto min-h-8 w-full justify-start whitespace-normal text-left font-normal aria-[current=location]:bg-accent aria-[current=location]:text-primary">
-                    <Link to={{ pathname, search, hash: '#' + id }} replace preventScrollReset
-                      aria-current={hash === '#' + id ? 'location' : undefined} title={text}
-                      onClick={event => {
-                        if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) jump(id)
-                      }}>
-                      <span className="line-clamp-1 [overflow-wrap:anywhere] @[53rem]:line-clamp-2">{text}</span>
-                    </Link>
-                  </Button>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        )}
-        <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-6 @[53rem]:col-start-1 @[53rem]:row-start-1">
-          {turns.map((message, index) => (
-            <div key={index} id={message.role === 'user' ? turnId(index) : undefined}
-              className="min-w-0 scroll-mt-40 @[53rem]:scroll-mt-20">
-              <ChatTurn message={message} streaming={streaming && index === messages.length} />
-            </div>
-          ))}
-          {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
-        </div>
-      </div>
+    <>
+      <section className="col-start-1 row-start-1 flex min-w-0 flex-col gap-6 pt-4 pb-3" aria-label="채팅 대화">
+        {turns.map((message, index) => (
+          <div key={index} id={message.role === 'user' ? turnId(index) : undefined} className="min-w-0 scroll-mt-20">
+            <ChatTurn message={message} streaming={streaming && index === messages.length} />
+          </div>
+        ))}
+        {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
+      </section>
+      {links.length > 0 && (
+        <nav aria-labelledby="message-links-title" data-chat-anchors
+          className="sticky top-16 col-start-2 row-span-2 row-start-1 mt-4 hidden min-w-0 self-start rounded-xl border bg-card p-4 @[48rem]:block">
+          <h2 id="message-links-title" className="flex items-center gap-1 pb-2 text-xs font-semibold text-muted-foreground">
+            <List className="size-3.5" aria-hidden="true" /> 내 메시지
+          </h2>
+          <ol className="flex max-h-[45dvh] flex-col gap-1 overflow-y-auto overscroll-y-contain p-0.5">
+            {links.map(({ id, text }) => (
+              <li key={id}>
+                <Button asChild variant="ghost" size="sm"
+                  className="h-auto min-h-8 w-full justify-start whitespace-normal text-left font-normal aria-[current=location]:bg-accent aria-[current=location]:text-primary">
+                  <Link to={{ pathname, search, hash: '#' + id }} replace preventScrollReset
+                    aria-current={hash === '#' + id ? 'location' : undefined} title={text}
+                    onClick={event => {
+                      if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) jump(id)
+                    }}>
+                    <span className="line-clamp-2 [overflow-wrap:anywhere]">{text}</span>
+                  </Link>
+                </Button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
       {showLatest && (
         <Button type="button" variant="outline" size="icon"
           className="fixed right-3 bottom-[calc(7.25rem+env(safe-area-inset-bottom))] z-40 rounded-full bg-card shadow-md sm:right-5"
@@ -148,6 +143,6 @@ export default function Conversation({ chatId, messages, pending, streaming, err
             window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'auto' })
           }}><ArrowDown /></Button>
       )}
-    </section>
+    </>
   )
 }

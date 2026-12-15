@@ -38,22 +38,23 @@
 :root {
   color-scheme: dark;
   --radius: 0.8rem;
-  --background: #111019;
-  --foreground: #efedf8;
-  --card: #1d1b2b;
-  --primary: #c4b5fd;
-  --primary-foreground: #21183e;
-  --secondary: #29263b;
-  --muted-foreground: #b1acc7;
+  --background: #090909;
+  --foreground: #f0f0f0;
+  --card: #1c1c1c;
+  --primary: #ededed;
+  --primary-foreground: #141414;
+  --secondary: #272727;
+  --muted-foreground: #adadad;
   --destructive: #fda4af;
-  --border: #39354f;
-  --ring: #a99af2;
-  --sidebar: #171623;
-  --sidebar-accent: #27243a;
+  --border: #383838;
+  --ring: #b7b7b7;
+  --sidebar: #141414;
+  --sidebar-accent: #262626;
 }
 
 @layer base {
   * { @apply border-border outline-ring/50; }
+  html, body { overflow: hidden; overscroll-behavior: none; }
   body {
     @apply bg-background text-foreground antialiased;
     font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif;
@@ -64,17 +65,16 @@
 .chat-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 1fr auto;
   width: 100%;
-  max-width: 48rem;
+  max-width: 51rem;
   margin-inline: auto;
 }
 
 @container (min-width: 48rem) {
-  .chat-layout:has(> [data-chat-anchors]) {
+  .chat-layout[data-message-links] {
     column-gap: clamp(1.5rem, 3cqi, 2.5rem);
     grid-template-columns: minmax(0, 48rem) clamp(13rem, 23cqi, 16rem);
-    max-width: 66.5rem;
+    max-width: 69.5rem;
   }
 }
 
@@ -106,8 +106,6 @@
 }
 
 .chat-header-control:focus-visible { outline: 2px solid var(--ring); }
-
-.chat-composer-dock { background: linear-gradient(to top, var(--background) 82%, transparent); }
 
 .sheet-motion[data-side="left"] { --sheet-offset-x: -100%; }
 .sheet-motion[data-side="right"] { --sheet-offset-x: 100%; }
@@ -161,8 +159,8 @@
   opacity: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 34rem 20rem at 54% 50%, rgb(74 112 190 / 24%), transparent 100%),
-    radial-gradient(ellipse 35rem 23rem at 43% 42%, rgb(114 89 188 / 17%), transparent 100%);
+    radial-gradient(ellipse 27rem 17rem at 40% 43%, rgb(104 88 232 / 24%), transparent 100%),
+    radial-gradient(ellipse 30rem 18rem at 62% 53%, rgb(37 146 176 / 19%), transparent 100%);
   transition: opacity 520ms ease-out;
 }
 

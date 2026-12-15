@@ -52,7 +52,7 @@ export default function ReplyMarkdown({ text, streaming }: { text: string; strea
       [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_blockquote]:my-3 [&_blockquote]:border-l-2
       [&_blockquote]:pl-4 [&_a]:text-primary [&_a]:underline [&_table]:my-3 [&_th]:border [&_th]:p-2
       [&_td]:border [&_td]:p-2 [&_:not(pre)>code]:rounded [&_:not(pre)>code]:bg-secondary [&_:not(pre)>code]:px-1">
-      <ReactMarkdown remarkPlugins={[remarkGfm]}
+      <ReactMarkdown skipHtml remarkPlugins={[remarkGfm]}
         rehypePlugins={draft.batches.length ? [[fadeMarkdown, draft.batches]] : []} components={{
         pre: ({ children }) => {
           if (isValidElement<{ className?: string; children?: ReactNode }>(children) && typeof children.props.children === 'string') {
@@ -61,7 +61,10 @@ export default function ReplyMarkdown({ text, streaming }: { text: string; strea
           }
           return <pre>{children}</pre>
         },
-        table: ({ children }) => <div className="overflow-x-auto"><table>{children}</table></div>,
+        img: ({ alt }) => <span>{alt}</span>,
+        table: ({ children }) => <div className="max-w-full overflow-x-auto">
+          <table className="border-collapse text-sm [&_thead]:bg-muted [&_tbody_tr:nth-child(even)]:bg-muted/40">{children}</table>
+        </div>,
       }}>
         {draft.text}
       </ReactMarkdown>

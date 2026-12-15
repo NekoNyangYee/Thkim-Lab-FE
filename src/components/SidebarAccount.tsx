@@ -26,12 +26,15 @@ function AccountAvatar({ account }: { account: Account }) {
 }
 
 function Usage({ account }: { account: Account }) {
+  const outputCap = account.default_model_output_cap ?? account.max_output_tokens
   if (account.role === 'admin') {
-    return <p className="text-xs text-muted-foreground">채팅 횟수와 응답 토큰 제한 없음</p>
+    return <p className="text-xs text-muted-foreground">
+      일일 요청 횟수 제한 없음{outputCap !== null && ` · 응답당 최대 ${outputCap} 토큰`}
+    </p>
   }
 
-  const limit = account.daily_limit ?? 0
-  const used = Math.max(0, account.used ?? 0)
+  const { daily_limit: limit, used } = account
+  if (limit === null || used === null) return null
   return (
     <div className="grid gap-2 text-xs">
       <div className="flex justify-between gap-2">
@@ -44,7 +47,12 @@ function Usage({ account }: { account: Account }) {
         <span className="text-muted-foreground">응답당 최대</span>
         <span className="tabular-nums">{account.max_output_tokens ?? '—'} 토큰</span>
       </div>
-      <p className="text-muted-foreground">한국 시간 자정에 초기화돼요.</p>
+      {typeof account.remaining_requests === 'number' && <p>남은 요청 {account.remaining_requests}회</p>}
+      {account.reset_at && <p className="text-muted-foreground">
+        초기화 {new Date(account.reset_at).toLocaleString('ko-KR', {
+          timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+        })} (한국 시간)
+      </p>}
     </div>
   )
 }

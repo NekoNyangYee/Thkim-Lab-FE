@@ -1,6 +1,6 @@
 # thkim-lab-frontend
 
-Neko 1의 React·Vite 채팅 웹입니다.
+Neko의 React·Vite 채팅 웹입니다.
 
 ## 개발
 

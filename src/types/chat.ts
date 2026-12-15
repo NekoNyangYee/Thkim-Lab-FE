@@ -1,7 +1,9 @@
 export type ChatMessage = { role: 'user' | 'assistant'; content: string }
 
 export type ChatModel = { id: string; name: string; description?: string }
-export type ChatModelCatalog = { default_model_id: string; models: ChatModel[] }
+export type ChatModelCatalog = { default_model_id: string; allow_guests?: boolean; guest_hourly_limit?: number | null; models: ChatModel[] }
+
+export type ChatMode = 'GENERAL' | 'DOCUMENT' | 'EDIT' | 'JSON' | 'TABLE' | 'SHORT' | 'CODE' | 'DESIGN' | 'USAGE'
 
 export type Account = {
   username: string
@@ -9,6 +11,9 @@ export type Account = {
   daily_limit: number | null
   used: number | null
   max_output_tokens: number | null
+  default_model_output_cap?: number
+  remaining_requests?: number | null
+  reset_at?: string | null
 }
 
 export type AdminAccount = Account & {
@@ -33,13 +38,22 @@ export type AdminAccountUpdate = Partial<Pick<AdminAccount, 'enabled' | 'daily_r
 export type ChatSummary = { id: string; title: string; updated: number; generating: boolean }
 export type SavedChat = Pick<ChatSummary, 'id' | 'title' | 'generating'> & { messages: ChatMessage[] }
 
-export type ChatRequest =
-  | { chat_id: string | null; content: string; model_id: string }
-  | { content: string; history: ChatMessage[]; model_id: string }
-  | { watch_chat_id: string }
+export type SendChatRequest = {
+  chat_id?: string | null
+  content: string
+  model_id: string
+  mode?: ChatMode
+  history?: ChatMessage[]
+  request_id: string
+  regenerate?: boolean
+}
+
+export type ChatRequest = SendChatRequest | { watch_chat_id: string }
 
 export type ChatEvent =
-  | { type: 'chat'; id: string | null }
+  | { type: 'chat'; id: string | null; replayed?: boolean; guestRetryAfter?: number }
+  | { type: 'queued'; position: number }
+  | { type: 'generating' }
   | { type: 'delta'; text: string }
   | { type: 'done' }
-  | { type: 'error'; message: string }
+  | { type: 'error'; message: string; guestRetryAfter?: number }

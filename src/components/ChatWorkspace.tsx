@@ -48,6 +48,7 @@ export default function ChatWorkspace({ account, checkingSession, onLogin, onLog
   const visibleMessages = chat.regenerating && chat.messages.at(-1)?.role === 'assistant'
     ? chat.messages.slice(0, -1)
     : chat.messages
+  const canContinue = chat.messages.at(-1)?.role === 'assistant'
   const hasMessageLinks = !unavailable && visibleMessages.some(message => message.role === 'user')
   const savedTitle = chat.chats.find(item => item.id === routedChatId)?.title
   const firstPrompt = waitingForRoute ? undefined : chat.messages.find(message => message.role === 'user')?.content
@@ -70,9 +71,9 @@ export default function ChatWorkspace({ account, checkingSession, onLogin, onLog
     input.current?.focus({ preventScroll: true })
   }
 
-  function send(content: string, regenerate = false) {
-    if (disabled || !catalog.selected || (exhausted && mode !== 'USAGE')) return
-    chat.send(content, catalog.selected.id, mode, id => {
+  function send(content: string, regenerate = false, selectedMode: ChatMode | null | undefined = mode) {
+    if (disabled || !catalog.selected || (exhausted && selectedMode !== 'USAGE')) return
+    chat.send(content, catalog.selected.id, selectedMode ?? undefined, id => {
       setDraft('')
       if (id && id !== routedChatId) void navigate(chatPath(id))
     }, regenerate)
@@ -136,9 +137,11 @@ export default function ChatWorkspace({ account, checkingSession, onLogin, onLog
               {exhausted && <p role="status" className="mb-2 text-center text-xs text-muted-foreground">
                 오늘의 생성 한도를 모두 사용했어요. 계정 사용량은 확인할 수 있어요.
               </p>}
-              {!chat.streaming && (chat.canRetry || (account && chat.chatId && chat.messages.some(message => message.role === 'user'))) && (
+              {!chat.streaming && !unavailable && (chat.canRetry || canContinue || (account && chat.chatId && chat.messages.some(message => message.role === 'user'))) && (
                 <div className="mb-2 flex justify-end gap-2">
                   {chat.canRetry && <Button size="sm" variant="outline" onClick={chat.retry}>연결 다시 시도</Button>}
+                  {canContinue && <Button size="sm" variant="outline" disabled={disabled || exhausted}
+                    onClick={() => send('이어서 설명해 줘.', false, null)}>이어서 받기</Button>}
                   {account && chat.chatId && <Button size="sm" variant="ghost" disabled={disabled || exhausted} onClick={() => {
                     const last = [...chat.messages].reverse().find(message => message.role === 'user')
                     if (last) send(last.content, true)

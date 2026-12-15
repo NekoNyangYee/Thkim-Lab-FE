@@ -1,4 +1,4 @@
-export type ChatMessage = { role: 'user' | 'assistant'; content: string }
+export type ChatMessage = { role: 'user' | 'assistant'; content: string; truncated?: boolean }
 
 export type ChatModel = { id: string; name: string; description?: string }
 export type ChatModelCatalog = { default_model_id: string; allow_guests?: boolean; guest_hourly_limit?: number | null; models: ChatModel[] }
@@ -55,5 +55,5 @@ export type ChatEvent =
   | { type: 'queued'; position: number }
   | { type: 'generating' }
   | { type: 'delta'; text: string }
-  | { type: 'done' }
+  | { type: 'done'; truncated?: boolean }
   | { type: 'error'; message: string; guestRetryAfter?: number }

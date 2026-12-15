@@ -32,7 +32,7 @@ export function parseChatEvent(raw: string): ChatEvent | null {
     if (event.type === 'error' && 'message' in event && typeof event.message === 'string') {
       return { type: 'error', message: event.message, guestRetryAfter }
     }
-    return event.type === 'done' ? { type: 'done' } : null
+    return event.type === 'done' ? { type: 'done', truncated: 'truncated' in event && event.truncated === true } : null
   } catch {
     return null
   }

@@ -169,7 +169,7 @@ export function useChat(account: Account | null, onLogout: () => void, onChatMis
     setStreaming(true)
     setRegenerating('regenerate' in payload && payload.regenerate === true)
 
-    function finish(message?: string, transportFailure = false) {
+    function finish(message?: string, transportFailure = false, truncated = false) {
       if (socket.current !== active) return
       const id = generatingId.current
       disconnect()
@@ -184,7 +184,7 @@ export function useChat(account: Account | null, onLogout: () => void, onChatMis
         setMessages(previous => previous.slice(0, -1))
       }
       if (!id && reply.trim() && !message) {
-        setMessages(previous => [...previous, { role: 'assistant', content: reply }])
+        setMessages(previous => [...previous, { role: 'assistant', content: reply, truncated }])
       }
       if (id) void loadView(id, version, false)
       void refresh()
@@ -227,7 +227,7 @@ export function useChat(account: Account | null, onLogout: () => void, onChatMis
         reply += event.text
         setPending(reply)
       } else if (event.type === 'done') {
-        finish()
+        finish(undefined, false, event.truncated)
       } else {
         finish(event.message)
         if (!account && event.guestRetryAfter) setError('')

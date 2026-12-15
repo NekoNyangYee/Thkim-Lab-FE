@@ -36,6 +36,9 @@ function ChatTurn({ message, streaming = false }: { message: ChatMessage; stream
               <BubbleContent className="w-full">
                 {streaming && !message.content.trim() ? <ReplyLoading /> :
                   <ReplyMarkdown text={message.content} streaming={streaming} />}
+                {message.truncated && <p className="mt-3 text-xs text-muted-foreground">
+                  응답 길이 한도에 도달했어요.
+                </p>}
               </BubbleContent>
             </Bubble>
           )}

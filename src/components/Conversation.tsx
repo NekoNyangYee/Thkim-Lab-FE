@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react'
-import { ArrowDown, List, Sparkles } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
+import { List, Sparkles } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Bubble, BubbleContent } from '@/components/ui/bubble'
@@ -10,11 +10,13 @@ import ReplyLoading from '@/components/ReplyLoading'
 import type { ChatMessage } from '@/types/chat'
 
 type Props = {
+  viewport: RefObject<HTMLElement | null>
   messages: ChatMessage[]
   pending: string
   streaming: boolean
   queuePosition: number | null
   error: string
+  onLatestVisibilityChange: (visible: boolean) => void
 }
 
 function ChatTurn({ message, streaming = false }: { message: ChatMessage; streaming?: boolean }) {
@@ -52,32 +54,52 @@ function turnId(index: number) {
   return 'message-' + (index + 1)
 }
 
-export default function Conversation({ messages, pending, streaming, error, queuePosition }: Props) {
+export default function Conversation({ viewport, messages, pending, streaming, error, queuePosition, onLatestVisibilityChange }: Props) {
   const { pathname, search, hash } = useLocation()
-  const viewport = useRef<HTMLElement>(null)
   const content = useRef<HTMLDivElement>(null)
   const following = useRef(true)
   const touchY = useRef<number | null>(null)
   const lastJump = useRef('')
-  const [showLatest, setShowLatest] = useState(false)
   const links = messages.flatMap((message, index) => message.role === 'user'
     ? [{ id: turnId(index), text: message.content.replace(/\s+/g, ' ').trim() }]
     : [])
   const turns: ChatMessage[] = streaming && queuePosition === null ? [...messages, { role: 'assistant', content: pending }] : messages
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const scroller = viewport.current
     const messages = content.current
     if (!scroller || !messages) return
 
     const observer = new ResizeObserver(() => {
       if (following.current) scroller.scrollTop = scroller.scrollHeight
-      setShowLatest(scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop > 48)
+      onLatestVisibilityChange(scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop > 48)
     })
+    const onScroll = () => {
+      const remaining = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop
+      following.current = remaining <= 2
+      onLatestVisibilityChange(remaining > 48)
+    }
+    const onWheel = (event: WheelEvent) => { if (event.deltaY < 0) following.current = false }
+    const onTouchStart = (event: TouchEvent) => { touchY.current = event.touches[0]?.clientY ?? null }
+    const onTouchMove = (event: TouchEvent) => {
+      const y = event.touches[0]?.clientY
+      if (y !== undefined && touchY.current !== null && y > touchY.current + 4) following.current = false
+      touchY.current = y ?? null
+    }
+    scroller.addEventListener('scroll', onScroll, { passive: true })
+    scroller.addEventListener('wheel', onWheel, { passive: true })
+    scroller.addEventListener('touchstart', onTouchStart, { passive: true })
+    scroller.addEventListener('touchmove', onTouchMove, { passive: true })
     observer.observe(scroller)
     observer.observe(messages)
-    return () => observer.disconnect()
-  }, [])
+    return () => {
+      observer.disconnect()
+      scroller.removeEventListener('scroll', onScroll)
+      scroller.removeEventListener('wheel', onWheel)
+      scroller.removeEventListener('touchstart', onTouchStart)
+      scroller.removeEventListener('touchmove', onTouchMove)
+    }
+  }, [viewport, onLatestVisibilityChange])
 
   useLayoutEffect(() => {
     if (!hash) lastJump.current = ''
@@ -90,26 +112,12 @@ export default function Conversation({ messages, pending, streaming, error, queu
     if (!scroller || !target || !scroller.contains(target)) return
     following.current = false
     lastJump.current = '#' + id
-    scroller.scrollTop += target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 12
+    scroller.scrollTop += target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - (scroller.querySelector('header')?.offsetHeight ?? 0) - 12
   }
 
   return (
-    <div className="relative min-h-0 min-w-0 flex-1">
-      <section ref={viewport} tabIndex={0} aria-label="채팅 대화"
-        className="h-full overflow-y-auto overscroll-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset"
-        onScroll={({ currentTarget }) => {
-          const remaining = currentTarget.scrollHeight - currentTarget.clientHeight - currentTarget.scrollTop
-          following.current = remaining <= 2
-          setShowLatest(remaining > 48)
-        }}
-        onWheel={event => { if (event.deltaY < 0) following.current = false }}
-        onTouchStart={event => { touchY.current = event.touches[0]?.clientY ?? null }}
-        onTouchMove={event => {
-          const y = event.touches[0]?.clientY
-          if (y === undefined || touchY.current === null || Math.abs(y - touchY.current) < 4) return
-          if (y > touchY.current) following.current = false
-          touchY.current = y
-        }}>
+    <div className="relative min-w-0 flex-1">
+      <section className="min-w-0">
         <div ref={content} data-message-links={links.length > 0 || undefined} className="chat-layout px-3 sm:px-6">
           <div className="col-start-1 row-start-1 flex min-w-0 flex-col gap-6 pt-4 pb-3">
             {turns.map((message, index) => (
@@ -124,11 +132,11 @@ export default function Conversation({ messages, pending, streaming, error, queu
           </div>
           {links.length > 0 && (
             <nav aria-labelledby="message-links-title" data-chat-anchors
-              className="sticky top-4 col-start-2 row-start-1 mt-4 hidden min-w-0 self-start rounded-xl border bg-card p-4 @[48rem]:block">
+              className="chat-anchor-rail col-start-2 row-start-1 mt-4 hidden min-w-0 self-start rounded-xl border bg-card p-4 @[48rem]:flex">
               <h2 id="message-links-title" className="flex items-center gap-1 pb-2 text-xs font-semibold text-muted-foreground">
                 <List className="size-3.5" aria-hidden="true" /> 내 메시지
               </h2>
-              <ol className="flex max-h-[45dvh] flex-col gap-1 overflow-y-auto overscroll-y-contain p-0.5">
+              <ol className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-y-contain p-0.5">
                 {links.map(({ id, text }) => (
                   <li key={id}>
                     <Button asChild variant="ghost" size="sm"
@@ -148,20 +156,6 @@ export default function Conversation({ messages, pending, streaming, error, queu
           )}
         </div>
       </section>
-      {showLatest && (
-        <div data-message-links={links.length > 0 || undefined}
-          className="chat-layout pointer-events-none absolute inset-x-0 bottom-2 z-10 px-3 sm:px-6">
-          <Button type="button" variant="outline" size="icon"
-            className="pointer-events-auto col-start-1 justify-self-end rounded-full bg-card shadow-md dark:bg-card"
-            aria-label="최신 메시지로 이동" onClick={() => {
-              const scroller = viewport.current
-              if (!scroller) return
-              following.current = true
-              scroller.scrollTop = scroller.scrollHeight
-              setShowLatest(false)
-            }}><ArrowDown /></Button>
-        </div>
-      )}
     </div>
   )
 }

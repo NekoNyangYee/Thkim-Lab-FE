@@ -18,7 +18,7 @@ export default function ModelSelector({ models, selected, loading, onSelect }: P
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <InputGroupButton variant="outline" size="sm" className="h-8 max-w-48 rounded-full px-3 text-xs"
+        <InputGroupButton variant="outline" size="sm" className="h-8 max-w-[min(36vw,12rem)] rounded-full px-2.5 text-xs sm:px-3"
           aria-label="모델 선택" disabled={!models.length}>
           <span className="truncate">{label}</span><ChevronDown className="size-3.5 shrink-0" aria-hidden="true" />
         </InputGroupButton>
